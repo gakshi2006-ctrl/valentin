@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Will You Be My Valentine? ❤️</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Comic Sans MS', cursive, sans-serif;
+}
+
+body {
+  height: 100vh;
+  background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  text-align: center;
+  position: relative;
+}
+
+/* Floating hearts */
+.heart {
+  position: absolute;
+  bottom: -20px;
+  font-size: 20px;
+  animation: floatUp 6s linear infinite;
+  opacity: 0.7;
+}
+
+@keyframes floatUp {
+  0% { transform: translateY(0) scale(1); opacity: 0.7; }
+  100% { transform: translateY(-110vh) scale(1.5); opacity: 0; }
+}
+
+h1 {
+  margin-bottom: 30px;
+  font-size: 2.2rem;
+  color: #fff;
+  text-shadow: 0 0 10px rgba(255,255,255,0.6);
+}
+
+#zone {
+  position: relative;
+  width: 80vw;
+  height: 40vh;
+}
+
+button {
+  padding: 15px 30px;
+  font-size: 18px;
+  border: none;
+  border-radius: 30px;
+  cursor: pointer;
+  position: absolute;
+  transition: all 0.3s ease;
+}
+
+/* YES BUTTON */
+#yesBtn {
+  left: 30%;
+  top: 50%;
+  transform: translateY(-50%);
+  background-color: #ff4d6d;
+  color: white;
+  box-shadow: 0 0 15px rgba(255,77,109,0.7);
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0% { transform: translateY(-50%) scale(1); }
+  50% { transform: translateY(-50%) scale(1.05); }
+  100% { transform: translateY(-50%) scale(1); }
+}
+
+/* NO BUTTON */
+#noBtn {
+  left: 60%;
+  top: 50%;
+  transform: translateY(-50%);
+  background-color: #444;
+  color: white;
+}
+
+/* RESULT TEXT */
+#result {
+  display: none;
+  font-size: 2.5rem;
+  color: white;
+  margin-top: 20px;
+}
+
+/* RING ANIMATION */
+#ring {
+  position: fixed;
+  font-size: 100px;
+  display: none;
+  animation: popRing 1.5s ease forwards;
+  text-shadow: 0 0 25px gold;
+}
+
+@keyframes popRing {
+  0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+  50% { transform: scale(1.3) rotate(20deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="confettiCanvas"></canvas>
+
+<!-- Romantic Music -->
+<audio id="bgMusic" autoplay loop>
+  <source src="https://www2.cs.uic.edu/~i101/SoundFiles/StarWars60.wav" type="audio/wav">
+</audio>
+
+<h1>Bindu Ma, Will You Be My Valentine? 🥺❤️</h1>
+
+<div id="zone">
+  <button id="yesBtn">Yes ❤️</button>
+  <button id="noBtn">No 😅</button>
+</div>
+
+<div id="result">
+  I knew it!!! 💍😍<br>
+  "NANG GOTITTU NEN YAVAT IDRU NAN AVLE ANTA" 😂💍😍
+</div>
+
+<div id="ring">💍</div>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<script>
+const zone = document.getElementById("zone");
+const yesBtn = document.getElementById("yesBtn");
+const noBtn = document.getElementById("noBtn");
+const result = document.getElementById("result");
+const question = document.querySelector("h1");
+const ring = document.getElementById("ring");
+const music = document.getElementById("bgMusic");
+
+const questions = [
+  "Will You Be My Valentine? ❤️",
+  "Are you sure? I already told my mom about you 😌",
+  "You know, your smile keeps me awake at night 😏",
+  "Nan Ning Daily chocolate Tandkodtini ? 🍫",
+  "Every time you laugh, my heart skips a beat 🥰",
+  "Okay but… Daily Ninna Ache karkond hogtini? 🥺",
+  "You are literally my favorite notification 📲❤️",
+  "Last chance before I start Cryingggg 🥺",
+  "Error 143: ‘No’ option not found 🤖",
+  "You can't escape destiny now 😈",
+  "Just say Yes, I already picked our baby names 😂",
+  "Promise I'll make you breakfast in bed every day 🥐☕"
+];
+
+const noTexts = [
+  "No 😅",
+  "Are you serious? 🙄",
+  "Think again 🤔",
+  "Still no? 😭",
+  "You breaking my heart 💔",
+  "this is hurting my bike💔",
+  "plzzz say yessss 🥲",
+  "Nan Nin Baby Alva say Yes 😏",
+  "Your heart already said Yes 💖"
+];
+
+let step = 0;
+
+/* Floating hearts */
+function createHeart() {
+  const heart = document.createElement("div");
+  heart.classList.add("heart");
+  heart.innerHTML = "💖";
+  heart.style.left = Math.random() * 100 + "vw";
+  heart.style.fontSize = (Math.random() * 20 + 15) + "px";
+  heart.style.animationDuration = (Math.random() * 3 + 3) + "s";
+  document.body.appendChild(heart);
+  setTimeout(() => heart.remove(), 6000);
+}
+setInterval(createHeart, 500);
+
+/* Confetti */
+const confettiCanvas = document.getElementById("confettiCanvas");
+function resizeCanvas(){
+  confettiCanvas.width = window.innerWidth;
+  confettiCanvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener("resize", resizeCanvas);
+
+const confettiInstance = confetti.create(confettiCanvas, { resize: true });
+
+function fireConfetti(){
+  confettiInstance({
+    particleCount: 400,
+    spread: 160,
+    origin: { y: 0.6 }
+  });
+}
+
+/* YES grows */
+let yesScale = 1;
+function growYes(){
+  if (yesScale < 2.5) {
+    yesScale += 0.15;
+    yesBtn.style.transform = `translateY(-50%) scale(${yesScale})`;
+  }
+}
+
+/* NO runs */
+function moveNo(){
+  const rect = zone.getBoundingClientRect();
+  const btnRect = noBtn.getBoundingClientRect();
+
+  const x = Math.random() * (rect.width - btnRect.width);
+  const y = Math.random() * (rect.height - btnRect.height);
+
+  noBtn.style.left = x + "px";
+  noBtn.style.top = y + "px";
+  noBtn.style.transform = "none";
+
+  if(step < questions.length - 1){
+    step++;
+    question.textContent = questions[step];
+    noBtn.textContent = noTexts[step % noTexts.length];
+  }
+
+  growYes();
+}
+
+noBtn.addEventListener("mouseenter", moveNo);
+noBtn.addEventListener("touchstart", moveNo);
+
+/* YES CLICK */
+yesBtn.addEventListener("click", () => {
+  zone.style.display = "none";
+  question.textContent = "SHE SAID YESSSS 😍💍";
+  result.style.display = "block";
+
+  ring.style.display = "block";
+  ring.style.top = "40%";
+  ring.style.left = "50%";
+  ring.style.transform = "translate(-50%, -50%)";
+
+  music.play();
+  fireConfetti();
+  setTimeout(() => fireConfetti(), 500);
+});
+</script>
+
+</body>
+</html>
